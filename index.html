@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>매장 종합 관리</title>
+<meta name="claude:search" content="작은 디저트 가게나 학교 매점을 한 화면에서 운영하는 관리 앱. 진열대에서 상품을 눌러 판매하면 재고와 매출, 이익이 함께 바뀌고, 할인 계산, 손님용 메뉴와 추천, 응대 O/X 훈련, 상품 설정을 탭으로 오간다. 딸기색 차양과 진열대 그림이 있는 포스(POS), 재고 관리 앱.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--berry:#b8265f;--deep:#8f1746;--ink:#38202a;--soft:#76565f;--pink:#fde4ec;--line:#f0cdd9;--lemon:#ffd84d;--bad:#b3201f;--wood:#d9a066;--wood2:#b57a42}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--pink);color:var(--ink);font:16px/1.55 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,h3,.fig b,.tag b,.big{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px)}h2{font-size:24px}h3{font-size:19px}
+p{margin:0}.mu{color:var(--soft);font-size:14px}.bad{color:var(--bad);font-weight:700}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(16px,3vw)}
+header{background:var(--berry);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between;padding-block:22px 16px}
+.figs{display:flex;flex-wrap:wrap;gap:8px 28px}.fig b{display:block;font-size:26px}.fig span{font-size:13px}
+.fig.warn b{color:var(--lemon)}
+nav{display:flex;gap:4px;padding-bottom:12px}
+nav button{flex:0 1 auto;background:none;border-color:transparent;color:#fff;padding-inline:18px}
+nav button[aria-current]{background:#fff;color:var(--deep);font-weight:700}
+.awn{display:block;width:100%;height:38px}
+main{padding-block:20px 60px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--berry)}button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--berry);border-color:var(--berry);color:#fff;font-weight:700}
+:focus-visible{outline:3px solid #2456c7;outline-offset:2px}
+input:not([type=checkbox],[type=range]),select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #d9a9ba;border-radius:10px;background:#fff}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--berry);flex:none;margin:0}
+input[type=range]{width:100%;height:44px;accent-color:var(--berry);margin:0}
+.card{background:#fff;border-radius:18px;padding:18px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff7ee;border-radius:18px;overflow:hidden;border:6px solid var(--wood2)}
+.item{border:0;border-radius:0;background:none;padding:14px 6px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative}
+.item svg{width:min(112px,78%);height:auto;display:block;margin-bottom:-3px;transition:transform .15s}
+.item:hover:not(:disabled) svg{transform:translateY(-5px)}
+.item:disabled{opacity:1}.item:disabled svg{filter:grayscale(1);opacity:.35}
+.tag{align-self:stretch;margin:0 -6px;background:var(--wood);border-top:5px solid var(--wood2);padding:8px 6px 10px;flex:0 0 96px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tag b{font-size:17px}.tag small{font-size:14px;line-height:1.35}
+.pill{display:inline-block;background:var(--lemon);color:#5c1212;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700}
+.item .pill{position:absolute;top:10px;right:8px}.out{background:var(--ink);color:#fff}
+.cnt{position:absolute;top:8px;left:8px;background:var(--berry);color:#fff;border-radius:99px;min-width:30px;height:30px;line-height:30px;font-weight:700}
+.list{list-style:none;margin:10px 0 0;padding:0}.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li>.g{flex:1}.list svg{width:48px;height:48px;flex:none}
+.sq{width:44px;padding:0;font-size:20px;flex:none}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0}.big{font-size:32px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.bars i{display:block;height:18px;background:var(--berry);border-radius:0 6px 6px 0;min-width:2px}.bars span:last-child{text-align:right}
+.split{display:flex;height:20px;background:#f3e3e8;border-radius:6px;overflow:hidden;margin:6px 0}.split i{background:#7a4b35}.split u{background:var(--berry)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.menu div{background:#fff;border-radius:18px;padding:14px;text-align:center}.menu svg{width:92px;height:92px}
+.off{opacity:.55}s{color:var(--soft);font-size:14px}
+.quiz{text-align:center;max-width:640px;margin-inline:auto;padding:32px 20px}.quiz h2{font-size:clamp(24px,4vw,32px);margin:12px 0 22px;line-height:1.35}
+.ox{display:flex;gap:14px;justify-content:center}.ox button{font:400 54px/1 Jua,sans-serif;width:120px;height:120px;border-radius:26px;color:#fff;background:#2456c7;border:0}.ox button+button{background:var(--berry)}
+.form{display:grid;gap:10px}.form label,.f{font-size:14px;font-weight:500}.f input,.f select{font-weight:400;font-size:16px}
+.edit{display:grid;grid-template-columns:7em minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.edit.r{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto}.edit.q{grid-template-columns:minmax(0,1fr) 5em auto}
+.f .pill{font-size:12px;padding:0 7px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:8px 8px 8px 18px;display:none;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:9}
+#toast.on{display:flex}#toast button{background:var(--lemon);color:var(--ink);border:0;white-space:nowrap}#toast button[hidden]{display:none}
+.kiosk nav,.kiosk .figs{display:none}
+@media(max-width:860px){.two,.half{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:700px){
+ nav{position:fixed;inset:auto 0 0;background:var(--berry);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:8;max-width:none}
+ nav button{flex:1;padding:4px 0;min-height:48px}
+ main{padding-bottom:110px}#toast{bottom:78px}.top{padding-block:16px 12px}
+ .figs{width:100%;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px}.fig b{font-size:20px}
+ .tag{flex-basis:104px}.item .pill{top:6px;right:4px}
+ .edit{grid-template-columns:repeat(3,minmax(0,1fr))}.edit>.nm{grid-column:span 2}.edit>.del{grid-column:1/-1;justify-self:end}
+ .edit.r{grid-template-columns:repeat(2,minmax(0,1fr))}.edit.q{grid-template-columns:minmax(0,1fr) 5em}
+ .stock{flex-wrap:wrap}.stock .btns{width:100%;justify-content:flex-end}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><div><h1 id="shopName"></h1><p id="shopSub"></p></div><div class="figs" id="figs"></div></div>
+  <nav id="nav" aria-label="메뉴"></nav>
+ </div>
+</header>
+<svg class="awn" aria-hidden="true"><defs><pattern id="aw" width="80" height="38" patternUnits="userSpaceOnUse"><path d="M0 0h40v18a20 20 0 0 1-40 0z" fill="#b8265f"/><path d="M40 0h40v18a20 20 0 0 1-40 0z" fill="#fff"/><path d="M0 0h80v7H0z" fill="#8f1746" opacity=".25"/></pattern></defs><rect width="100%" height="38" fill="url(#aw)"/></svg>
+<main class="wrap" id="main"></main>
+<div id="toast" role="status"><span id="toastText"></span><button id="undo">되돌리기</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+{
+/* ── 상품 그림 ── */
+const ICON={
+cupcake:['컵케이크','<path d="M24 56h52l-8 36H32z" fill="#f08bab"/><path d="M58 56h18l-8 36H55z" fill="#d4658a"/><path d="M36 58l4 32M50 58v32M64 58l-4 32" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M18 56c-2-12 8-16 12-17 0-12 12-18 20-18s20 6 20 18c4 1 14 5 12 17z" fill="#fff3f6" stroke="#f0c3d0" stroke-width="2"/><path d="M30 40c10 7 30 7 40 0" fill="none" stroke="#f0c3d0" stroke-width="4"/><path d="M50 26c-9-2-12-10-8-15 4-4 12-4 16 0 4 5 1 13-8 15z" fill="#e02c4c"/><path d="M43 10l7 4 7-4-7-5z" fill="#4c9a3f"/>'],
+cookie:['쿠키','<circle cx="50" cy="56" r="36" fill="#c98545"/><path d="M50 92a36 36 0 0 0 33-50c0 26-20 42-52 45a36 36 0 0 0 19 5z" fill="#a4652d"/><g fill="#4a2716"><circle cx="38" cy="42" r="6"/><circle cx="60" cy="38" r="5"/><circle cx="68" cy="58" r="6"/><circle cx="46" cy="62" r="6"/><circle cx="30" cy="62" r="4"/><circle cx="58" cy="77" r="5"/></g>'],
+ade:['음료','<path d="M56 34L66 4l8 2" fill="none" stroke="#e0436f" stroke-width="5"/><path d="M26 28h48l-6 64H32z" fill="#e8f5fb"/><path d="M28 42h44l-5 48H33z" fill="#ffe066"/><path d="M58 42h14l-5 48H56z" fill="#f2c230"/><g fill="#fff" opacity=".75"><path d="M36 50h11v11H36zM50 62h11v11H50z"/></g><circle cx="28" cy="30" r="14" fill="#ffd84d"/><circle cx="28" cy="30" r="10" fill="#fff6c4"/><path d="M28 20v20M18 30h20M21 23l14 14M35 23L21 37" stroke="#ffd84d" stroke-width="2"/>'],
+rice:['주먹밥','<path d="M42 22c4-7 12-7 16 0l31 56c4 8 0 14-8 14H19c-8 0-12-6-8-14z" fill="#fff" stroke="#e2d6cf" stroke-width="2"/><path d="M58 22l31 56c4 8 0 14-8 14H66c8-20 2-48-8-70z" fill="#efe6e0"/><path d="M33 62h34v30H33z" fill="#24382f"/><path d="M56 62h11v30H56z" fill="#16241e"/><circle cx="50" cy="45" r="7" fill="#e58a6a"/>'],
+milk:['우유','<path d="M28 38l10-18h28l8 18v54H28z" fill="#f7a9c0"/><path d="M62 38l4-18 8 18v54H62z" fill="#d97b99"/><path d="M38 10h28v11H38z" fill="#fff" stroke="#e9c2cf" stroke-width="2"/><path d="M28 58h34v22H28z" fill="#fff"/><path d="M45 77c-7-3-9-9-6-12 3-2 9-2 12 0 3 3 1 9-6 12z" fill="#e02c4c"/><path d="M40 64l5 3 5-3-5-3z" fill="#4c9a3f"/>'],
+bread:['빵','<path d="M12 66c0-22 18-34 38-34s38 12 38 34c0 16-8 26-20 26H32c-12 0-20-10-20-26z" fill="#dd9a4e"/><path d="M68 92c12 0 20-10 20-26 0-12-6-21-15-27 6 26-10 46-33 53z" fill="#b97530"/><path d="M34 44l8 16M50 40l8 16M66 44l6 13" stroke="#ffe0ad" stroke-width="5" stroke-linecap="round"/>'],
+box:['기타','<path d="M18 40l32-14 32 14v38L50 92 18 78z" fill="#d9a066"/><path d="M50 54l32-14v38L50 92z" fill="#b57a42"/><path d="M18 40l32-14 32 14-32 14z" fill="#edc18f"/>']};
+const pic=k=>`<svg viewBox="0 0 100 94" aria-hidden="true">${(ICON[k]||ICON.box)[1]}</svg>`;
+
+/* ── 처음 내용: 다섯 앱의 자료를 합친 것. guess는 원래 앱에 없어서 넣은 임시값 ── */
+const FIRST=()=>({shop:{name:'달콤한 하굣길',sub:'매일 구운 디저트, 학생 가격',coupon:500},low:5,disc:{rate:0,ids:[]},
+products:[
+ {id:'p1',name:'딸기 컵케이크',icon:'cupcake',cost:1200,price:3000,stock:10,guess:['stock']},
+ {id:'p2',name:'초코 쿠키',icon:'cookie',cost:500,price:1500,stock:20,guess:[]},
+ {id:'p3',name:'레몬 에이드',icon:'ade',cost:700,price:2000,stock:15,guess:['stock']},
+ {id:'p4',name:'참치 삼각김밥',icon:'rice',cost:800,price:1500,stock:12,guess:['cost','price']},
+ {id:'p5',name:'딸기 우유',icon:'milk',cost:900,price:1500,stock:4,guess:['cost','price']}],
+recs:[{t:'배가 고파요',pid:'p4'},{t:'목이 말라요',pid:'p3'},{t:'달달한 게 필요해요',pid:'p2'}],
+quiz:[{q:'환불 요청은 이유를 끝까지 듣고 규정을 안내한다',a:'O'},{q:'재고를 모르면 일단 있다고 말한다',a:'X'},{q:'연습용 후기를 진짜 후기처럼 올린다',a:'X'}],
+orders:[],last:null});
+
+/* ── 도구 ── */
+const $=i=>document.getElementById(i), KEY='store-manager-v1', framed=self!==top;   // 다른 페이지 안에서 열리면 파일 받기가 막힌다
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const int=x=>Math.min(1e8,Math.max(0,Math.round(Number(x)||0))), str=(x,d='')=>typeof x==='string'?x.slice(0,200):d, arr=x=>Array.isArray(x)?x:[];
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원', sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const clock=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* 저장된 것이나 불러온 파일이 이상해도 앱이 멈추지 않게 모양을 맞춘다 */
+function clean(d){
+  if(!d||typeof d!=='object'||!Array.isArray(d.products))return null;
+  const f=FIRST(),shop=d.shop||{},seen=new Set();
+  const products=d.products.filter(p=>p&&typeof p==='object').map(p=>{
+    let id=/^[a-z0-9]{1,30}$/.test(p.id)?p.id:newId();if(seen.has(id))id=newId();seen.add(id);
+    return {id,name:str(p.name)||'이름 없음',icon:Object.hasOwn(ICON,p.icon)?p.icon:'box',cost:int(p.cost),price:int(p.price),stock:int(p.stock),guess:arr(p.guess).filter(g=>['cost','price','stock'].includes(g))}});
+  const has=id=>seen.has(id);
+  return {shop:{name:str(shop.name)||f.shop.name,sub:str(shop.sub),coupon:int(shop.coupon)},low:int(d.low),
+    disc:{rate:Math.min(70,int(d.disc&&d.disc.rate)),ids:arr(d.disc&&d.disc.ids).filter(has)},products,
+    recs:arr(d.recs).filter(r=>r&&has(r.pid)).map(r=>({t:str(r.t),pid:r.pid})),
+    quiz:arr(d.quiz).filter(q=>q&&q.q).map(q=>({q:str(q.q),a:q.a==='O'?'O':'X'})),
+    orders:arr(d.orders).filter(o=>o&&Number.isFinite(o.t)&&Array.isArray(o.items)).map(o=>({t:o.t,coupon:int(o.coupon),items:o.items.filter(Boolean).map(i=>({id:str(i.id),name:str(i.name),price:int(i.price),cost:int(i.cost),qty:int(i.qty)}))})),
+    last:d.last&&Number.isFinite(d.last.t)?{t:d.last.t,score:int(d.last.score),of:int(d.last.of)}:null};
+}
+let S=null;try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+S=S||FIRST();
+let tab='sell',cart={},coupon=false,kiosk=false,pick=null,gotCoupon=false,draft=null,quiz=null,before=null,timer=0,saveFail=false;
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveFail=false}catch(e){saveFail=true}};
+const find=id=>S.products.find(p=>p.id===id);
+const cut=(p,rate)=>rate?Math.round(p.price*(100-rate)/1000)*10:p.price;           // 할인가는 10원 단위
+const priceOf=p=>cut(p,S.disc.ids.includes(p.id)?S.disc.rate:0);
+const revenue=o=>sum(o.items,i=>i.price*i.qty)-o.coupon, profit=o=>revenue(o)-sum(o.items,i=>i.cost*i.qty);
+const state=p=>p.stock===0?'<span class="pill out">품절</span>':p.stock<=S.low?'<span class="pill">곧 품절</span>':'';
+const today=()=>S.orders.filter(o=>day(o.t)===day(Date.now()));
+
+function toast(msg,undo){$('toastText').textContent=saveFail?msg+' (이 브라우저에는 저장되지 않았어요)':msg;$('undo').hidden=!undo;$('toast').classList.add('on');clearTimeout(timer);timer=setTimeout(hide,7000)}
+function hide(){$('toast').classList.remove('on');before=null}
+/* 바꾸기 직전 상태를 남겨 두고 되돌릴 수 있게 한다 */
+function act(msg,fn){before=JSON.stringify(S);fn();save();render();toast(msg,true)}
+
+const btn=(a,i,label,cls='',more='')=>`<button id="${a}-${i}" data-a="${a}" data-i="${i}" class="${cls}" ${more}>${label}</button>`;
+
+/* ── 화면 ── */
+const TABS={sell:'판매',stock:'재고',price:'가격',guest:'손님',train:'훈련',set:'설정'};
+const VIEW={
+sell(){
+  const lines=Object.entries(cart).map(([id,q])=>[find(id),q]);
+  const gross=sum(lines,([p,q])=>priceOf(p)*q),minus=coupon?Math.min(S.shop.coupon,gross):0;
+  const t=today(),by={};t.forEach(o=>o.items.forEach(i=>by[i.name]=(by[i.name]||0)+i.qty));
+  const rank=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6),max=rank.length?rank[0][1]:1;
+  const week=[...Array(7)].map((_,k)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-6+k);const key=day(d);return [k===6?'오늘':(d.getMonth()+1)+'월 '+d.getDate()+'일',sum(S.orders.filter(o=>day(o.t)===key),revenue)]}),wm=Math.max(1,...week.map(w=>w[1]));
+  return `<div class="two"><section aria-label="진열대">
+   ${S.products.length?`<div class="shelf">${S.products.map(p=>btn('add',p.id,`${cart[p.id]?`<span class="cnt">${cart[p.id]}</span>`:''}${state(p)}${pic(p.icon)}<span class="tag"><b>${esc(p.name)}</b><small>${won(priceOf(p))}</small><small>${p.stock}개 남음</small></span>`,'item',(cart[p.id]||0)>=p.stock?'disabled':'')).join('')}${'<div class="item" aria-hidden="true"><span class="tag"></span></div>'.repeat((3-S.products.length%3)%3)}</div>`:'<div class="card"><h2>진열된 상품이 없어요</h2><p>설정에서 상품을 추가해 주세요.</p></div>'}
+  </section>
+  <section class="card"><h2>계산대</h2>
+   ${lines.length?`<ul class="list">${lines.map(([p,q])=>`<li><div class="g"><b>${esc(p.name)}</b><br><span class="mu">${won(priceOf(p))} × ${q}</span></div>${btn('less',p.id,'−','sq',`aria-label="${esc(p.name)} 하나 빼기"`)}${btn('more',p.id,'+','sq',`aria-label="${esc(p.name)} 하나 더" ${q>=p.stock?'disabled':''}`)}</li>`).join('')}</ul>`:'<p class="mu" style="margin:10px 0">진열대에서 팔린 상품을 누르면 여기에 담깁니다.</p>'}
+   ${S.shop.coupon?`<label class="chk"><input type="checkbox" id="coupon" ${coupon?'checked':''}>첫 구매 쿠폰 ${won(S.shop.coupon)} 할인</label>`:''}
+   <div class="total"><span>받을 돈</span><span class="big">${won(gross-minus)}</span></div>
+   <div class="row">${btn('pay',0,'판매 완료','pri',`style="flex:1" ${lines.length?'':'disabled'}`)}${btn('empty',0,'비우기','',lines.length?'':'disabled')}</div>
+  </section></div>
+  <div class="half" style="margin-top:20px"><section class="card"><h2>오늘 많이 팔린 상품</h2>
+   ${rank.length?`<div class="bars" style="margin-top:10px">${rank.map(([n,q])=>`<div><span>${esc(n)}</span><i style="width:${q/max*100}%"></i><span>${q}개</span></div>`).join('')}</div>`:'<p class="mu" style="margin-top:8px">첫 판매를 기록하면 순위가 나타납니다.</p>'}
+   ${S.orders.length?`<h3 style="margin-top:22px">최근 7일 매출</h3><div class="bars" style="margin-top:6px">${week.map(([n,v])=>`<div><span>${n}</span><i style="width:${v/wm*100}%"></i><span>${won(v)}</span></div>`).join('')}</div>`:''}
+  </section>
+  <section class="card"><h2>오늘 판매 기록</h2>
+   ${t.length?`<ul class="list">${t.slice(-8).reverse().map(o=>`<li><div class="g">${esc(o.items.map(i=>i.name+' '+i.qty+'개').join(', '))}<br><span class="mu">${clock(o.t)} · ${won(revenue(o))}${o.coupon?' · 쿠폰 사용':''}</span></div>${btn('cancel',S.orders.indexOf(o),'취소')}</li>`).join('')}</ul>${t.length>8?`<p class="mu">최근 8건만 보여 줍니다. ${framed?'':'전체는 설정에서 내려받을 수 있어요.'}</p>`:''}`:'<p class="mu" style="margin-top:8px">오늘은 아직 판매 기록이 없습니다.</p>'}
+  </section></div>`},
+
+stock(){
+  const low=S.products.filter(p=>p.stock<=S.low);
+  return `<section class="card"><div class="row sp"><div><h2>${low.length?'채워야 할 상품 '+low.length+'개':'재고가 넉넉합니다'}</h2><p class="mu">${low.length?esc(low.map(p=>p.name+' '+p.stock+'개').join(', ')):'모든 상품이 알림 기준보다 많아요.'}</p></div>
+   <label class="f" style="width:10em">알림 기준 (개 이하)<input id="low" type="number" min="0" inputmode="numeric" value="${S.low}"></label></div>
+   <ul class="list">${S.products.map(p=>`<li class="stock">${pic(p.icon)}<div class="g"><b>${esc(p.name)}</b> ${state(p)}<br><span class="${p.stock<=S.low?'bad':'mu'}">${p.stock}개 남음</span></div><div class="row btns">${btn('waste',p.id,'폐기 −1','',p.stock?'':'disabled')}${btn('in1',p.id,'입고 +1')}${btn('in10',p.id,'입고 +10')}</div></li>`).join('')}</ul>
+   <p class="mu">폐기는 매출에 잡히지 않습니다. 팔린 상품은 판매 화면에서 기록하세요.</p></section>`},
+
+price(){
+  if(!draft)draft={rate:S.disc.rate,ids:S.disc.rate?[...S.disc.ids]:S.products.map(p=>p.id)};
+  return `<section class="card"><h2 id="rateText"></h2><label class="mu" for="rate">할인율을 움직이고, 할인할 상품을 고르세요</label>
+   <input type="range" id="rate" min="0" max="70" value="${draft.rate}"><p id="loss" role="status"></p>
+   <div class="row" style="margin-top:8px">${btn('apply',0,'매장에 적용','pri')}${S.disc.rate?btn('endsale',0,'할인 끝내기'):''}</div>
+   <p class="mu" style="margin-top:8px">${S.disc.rate?`지금 ${S.disc.rate}% 할인을 ${S.disc.ids.length}개 상품에 적용하고 있습니다.`:'지금은 할인 없이 정가로 팔고 있습니다.'} 할인가는 10원 단위로 맞춥니다.</p></section>
+   <section class="card"><p class="mu">막대 전체가 정가입니다. 갈색은 원가, 딸기색은 남는 돈, 빈 곳은 깎아 준 돈입니다.</p><ul class="list" id="margins"></ul></section>`},
+
+guest(){
+  const p=pick!==null&&S.recs[pick]?find(S.recs[pick].pid):null,alt=p&&!p.stock?[...S.products].filter(x=>x.stock).sort((a,b)=>b.stock-a.stock)[0]:null;
+  return `<div class="row sp" style="margin-bottom:16px"><p>${kiosk?'':'손님에게 보이는 화면입니다. 원가와 매출은 나오지 않습니다.'}</p>${btn('kiosk',0,kiosk?'관리 화면으로':'손님에게 보여 주기',kiosk?'':'pri')}</div>
+   ${S.recs.length?`<section class="card"><h2>오늘 뭐 먹지?</h2><div class="row" style="margin-top:12px">${S.recs.map((r,i)=>btn('rec',i,esc(r.t),i===pick?'pri':'',`aria-pressed="${i===pick}"`)).join('')}</div>
+   ${p?`<ul class="list" role="status"><li>${pic((alt||p).icon)}<div class="g">${p.stock?`<h3>${esc(p.name)} 어때요?</h3>${won(priceOf(p))}`:alt?`<h3>${esc(alt.name)} 어때요?</h3>${won(priceOf(alt))} · ${esc(p.name)}은(는) 지금 품절이에요`:`<h3>${esc(p.name)}은(는) 품절이에요</h3>곧 다시 채워 둘게요`}</div></li></ul>`:''}</section>`:''}
+   <section class="menu" aria-label="메뉴">${S.products.map(x=>`<div><span class="${x.stock?'':'off'}">${pic(x.icon)}</span><h3>${esc(x.name)}</h3><p>${priceOf(x)<x.price?`<s>${won(x.price)}</s> `:''}<b>${won(priceOf(x))}</b></p>${state(x)}</div>`).join('')}</section>
+   ${S.shop.coupon?`<section class="card" style="margin-top:16px"><div class="row sp"><div><h2>첫 구매 쿠폰</h2><p role="status">${gotCoupon?`쿠폰 발급! 계산할 때 말하면 ${won(S.shop.coupon)} 할인됩니다.`:`첫 구매라면 ${won(S.shop.coupon)}을 깎아 드려요.`} <span class="mu">(수업용 예시)</span></p></div>${btn('coupon',0,gotCoupon?'다시 받기':'쿠폰 받기','pri')}</div></section>`:''}`},
+
+train(){
+  if(!S.quiz.length)return '<section class="card quiz"><h2>아직 문제가 없어요</h2><p>설정에서 응대 문제를 추가해 주세요.</p></section>';
+  if(!quiz)quiz={n:0,score:0,ans:null,miss:[]};
+  const q=S.quiz[quiz.n];
+  if(!q)return `<section class="card quiz"><p class="mu">응대 훈련 끝</p><h2>${S.quiz.length}문제 중 ${quiz.score}문제를 맞혔어요</h2>${quiz.miss.length?`<ul class="list" style="text-align:left;margin-bottom:18px">${quiz.miss.map(m=>`<li><div class="g">${esc(m.q)}<br><span class="bad">정답은 ${m.a}</span></div></li>`).join('')}</ul>`:'<p style="margin-bottom:18px">모두 맞혔습니다. 손님을 맞을 준비가 됐어요.</p>'}${btn('again',0,'다시 풀기','pri')}</section>`;
+  return `<section class="card quiz"><p class="mu">손님을 대할 때 맞는 행동일까요? · ${quiz.n+1} / ${S.quiz.length}</p><h2>${esc(q.q)}</h2>
+   ${quiz.ans?`<div role="status"><p class="big">${quiz.ans===q.a?'정답!':'아쉬워요'}</p><p style="margin:6px 0 18px">이 행동은 ${q.a==='O'?'맞는':'맞지 않는'} 행동이에요. (정답 ${q.a})</p></div>${btn('next',0,quiz.n+1<S.quiz.length?'다음 문제':'결과 보기','pri')}`:`<div class="ox">${btn('ans','O','O')}${btn('ans','X','X')}</div>`}</section>
+   ${S.last?`<p class="mu" style="text-align:center">지난 기록: ${new Date(S.last.t).toLocaleDateString('ko-KR')} ${S.last.of}문제 중 ${S.last.score}개 정답</p>`:''}`},
+
+set(){
+  const f=(path,label,val,type='text',extra='')=>`<label class="f ${extra}">${label}<input id="f-${path.replace(/\./g,'-')}" data-f="${path}" type="${type}" ${type==='number'?'min="0" inputmode="numeric"':'maxlength="200"'} value="${esc(val)}"></label>`;
+  const g=(p,i,k,label)=>f(`products.${i}.${k}`,label+(p.guess.includes(k)?` <span class="pill" id="g-${i}-${k}">임시값</span>`:''),p[k],'number');
+  const sel=(path,label,opts,val)=>`<label class="f">${label}<select id="f-${path.replace(/\./g,'-')}" data-f="${path}">${opts.map(([v,t])=>`<option value="${v}" ${v===val?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const names=S.products.map(p=>[p.id,p.name]);
+  return `<section class="card"><h2>상품</h2><p class="mu">여기서 바꾸면 판매, 재고, 가격, 손님 화면에 모두 반영됩니다.${S.products.some(p=>p.guess.length)?' 임시값은 원래 앱에 없던 숫자라 임의로 넣은 것이니 실제 값으로 바꿔 주세요.':''}</p>
+   ${S.products.map((p,i)=>`<div class="edit">${sel(`products.${i}.icon`,'그림',Object.entries(ICON).map(([k,v])=>[k,v[0]]),p.icon)}${f(`products.${i}.name`,'상품 이름',p.name,'text','nm')}${g(p,i,'cost','원가')}${g(p,i,'price','판매가')}${g(p,i,'stock','재고')}${btn('delp',i,'삭제','del',`aria-label="${esc(p.name)} 삭제"`)}</div>`).join('')}
+   ${btn('addp',0,'상품 추가','pri')}</section>
+  <div class="half"><section class="card form"><h2>매장</h2>${f('shop.name','매장 이름',S.shop.name)}${f('shop.sub','한 줄 소개',S.shop.sub)}${f('shop.coupon','첫 구매 쿠폰 금액 (0이면 쓰지 않음)',S.shop.coupon,'number')}</section>
+  <section class="card"><h2>상황별 추천</h2>${S.recs.map((r,i)=>`<div class="edit r">${f(`recs.${i}.t`,'손님의 상황',r.t)}${sel(`recs.${i}.pid`,'추천 상품',names,r.pid)}${btn('delr',i,'삭제','del')}</div>`).join('')}${btn('addr',0,'추천 추가','pri',names.length?'':'disabled')}</section></div>
+  <section class="card"><h2>응대 훈련 문제</h2>${S.quiz.map((q,i)=>`<div class="edit q">${f(`quiz.${i}.q`,'행동',q.q)}${sel(`quiz.${i}.a`,'정답',[['O','O'],['X','X']],q.a)}${btn('delq',i,'삭제','del')}</div>`).join('')}${btn('addq',0,'문제 추가','pri')}</section>
+  <section class="card"><h2>자료 보관</h2><p class="mu">자료는 이 기기의 이 브라우저에만 저장됩니다. ${framed?'이 공개 페이지에서는 파일을 내려받을 수 없습니다.':'다른 기기로 옮기거나 보관하려면 백업 파일을 받아 두세요.'}</p>
+   <div class="row" style="margin-top:12px">${framed?'':btn('backup',0,'백업 파일 받기')}${btn('restore',0,'백업 불러오기')}${framed?'':btn('csv',0,'판매 기록 엑셀용 받기','',S.orders.length?'':'disabled')}${btn('reset',0,'처음 상태로')}</div></section>`}
+};
+
+function head(){
+  const t=today(),low=S.products.filter(p=>p.stock<=S.low).length,g=sum(t,profit);
+  $('shopName').textContent=S.shop.name;$('shopSub').textContent=S.shop.sub;
+  $('figs').innerHTML=[['오늘 매출',won(sum(t,revenue))],['오늘 이익',won(g)],['판매',sum(t,o=>sum(o.items,i=>i.qty))+'개'],['재고 부족',low+'개',low]].map(([n,v,w])=>`<div class="fig ${w?'warn':''}"><b>${v}</b><span>${n}</span></div>`).join('');
+  $('nav').innerHTML=Object.entries(TABS).map(([k,v])=>btn('tab',k,v,'',k===tab?'aria-current="page"':'')).join('');
+}
+function margins(){
+  if(tab!=='price')return;
+  const r=draft.rate;$('rateText').textContent=r?r+'% 할인하면':'할인 없이 팔면';
+  let loss=0;
+  $('margins').innerHTML=S.products.map(p=>{
+    const on=draft.ids.includes(p.id),now=cut(p,on?r:0),gain=now-p.cost,base=Math.max(p.price,p.cost,1);if(gain<=0)loss++;
+    return `<li><input type="checkbox" id="d-${p.id}" data-d="${p.id}" ${on?'checked':''} aria-label="${esc(p.name)} 할인하기"><div class="g"><label for="d-${p.id}" class="row sp"><b>${esc(p.name)}</b><span>${now<p.price?`<s>${won(p.price)}</s> `:''}${won(now)}</span></label>
+     <div class="split"><i style="width:${Math.min(p.cost,now)/base*100}%"></i><u style="width:${Math.max(0,gain)/base*100}%"></u></div><span class="${gain<=0?'bad':'mu'}">${gain<0?'하나 팔 때마다 '+won(-gain)+' 손해':'남는 돈 '+won(gain)} · 마진율 ${now?Math.round(gain/now*100):0}%</span></div></li>`}).join('');
+  $('loss').className=loss?'bad':'mu';$('loss').textContent=loss?`${loss}개 상품은 팔아도 남는 돈이 없습니다.`:'모든 상품에서 돈이 남습니다.';
+}
+function render(){
+  for(const id in cart){const p=find(id);if(!p||!p.stock)delete cart[id];else cart[id]=Math.min(cart[id],p.stock)}
+  if(!S.shop.coupon)coupon=false;
+  const focus=document.activeElement&&document.activeElement.id;
+  document.body.classList.toggle('kiosk',kiosk);
+  head();$('main').innerHTML=VIEW[tab]();margins();
+  if(focus&&$(focus))$(focus).focus({preventScroll:true});
+}
+function file(name,text,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+
+/* ── 누르면 하는 일 ── */
+const DO={
+tab(k){tab=k;draft=quiz=pick=null;gotCoupon=false;render();scrollTo(0,0)},
+add(id){cart[id]=(cart[id]||0)+1;render()},more(id){DO.add(id)},
+less(id){if(--cart[id]<1)delete cart[id];render()},
+empty(){cart={};coupon=false;render()},
+pay(){
+  const items=Object.entries(cart).map(([id,qty])=>{const p=find(id);return {id,name:p.name,price:priceOf(p),cost:p.cost,qty}}),gross=sum(items,i=>i.price*i.qty);
+  const o={t:Date.now(),items,coupon:coupon?Math.min(S.shop.coupon,gross):0};
+  cart={};coupon=false;
+  act(won(revenue(o))+' 판매를 기록했어요',()=>{items.forEach(i=>find(i.id).stock-=i.qty);S.orders.push(o)})},
+cancel(i){act('판매를 취소하고 재고를 돌려놨어요',()=>{S.orders.splice(i,1)[0].items.forEach(x=>{const p=find(x.id);if(p)p.stock+=x.qty})})},
+waste(id){const p=find(id);act(p.name+' 1개를 폐기했어요',()=>p.stock--)},
+in1(id){DO.into(id,1)},in10(id){DO.into(id,10)},
+into(id,n){const p=find(id);act(`${p.name} ${n}개를 넣었어요`,()=>{p.stock+=n})},
+apply(){const d={rate:draft.ids.length?draft.rate:0,ids:draft.rate?[...draft.ids]:[]};draft=null;act(d.rate?`${d.ids.length}개 상품에 ${d.rate}% 할인을 적용했어요`:'모두 정가로 바꿨어요',()=>{S.disc=d})},
+endsale(){draft=null;act('할인을 끝냈어요',()=>{S.disc={rate:0,ids:[]}})},
+kiosk(){kiosk=!kiosk;pick=null;gotCoupon=false;render();scrollTo(0,0)},
+rec(i){pick=+i;render()},coupon(){gotCoupon=true;render()},
+ans(a){const q=S.quiz[quiz.n];quiz.ans=a;if(a===q.a)quiz.score++;else quiz.miss.push(q);render();$('next-0').focus({preventScroll:true})},
+next(){quiz.n++;quiz.ans=null;if(quiz.n>=S.quiz.length){S.last={t:Date.now(),score:quiz.score,of:S.quiz.length};save()}render()},
+again(){quiz=null;render()},
+addp(){act('상품을 추가했어요',()=>S.products.push({id:newId(),name:'새 상품',icon:'box',cost:0,price:0,stock:0,guess:[]}));$(`f-products-${S.products.length-1}-name`).select()},
+delp(i){const p=S.products[i];act(p.name+'을(를) 삭제했어요',()=>{S.products.splice(i,1);S.recs=S.recs.filter(r=>r.pid!==p.id);S.disc.ids=S.disc.ids.filter(x=>x!==p.id)})},
+addr(){act('추천을 추가했어요',()=>S.recs.push({t:'새 상황',pid:S.products[0].id}));$(`f-recs-${S.recs.length-1}-t`).select()},
+delr(i){act('추천을 삭제했어요',()=>S.recs.splice(i,1))},
+addq(){act('문제를 추가했어요',()=>S.quiz.push({q:'새 문제',a:'O'}));$(`f-quiz-${S.quiz.length-1}-q`).select()},
+delq(i){act('문제를 삭제했어요',()=>S.quiz.splice(i,1))},
+backup(){file(`매장관리_백업_${day(Date.now())}.json`,JSON.stringify(S,null,1),'application/json')},
+restore(){$('file').click()},
+csv(){const c=v=>{v=String(v);if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const rows=[['날짜','시간','상품','수량','판매가','원가','쿠폰 할인','이익']];
+  S.orders.forEach(o=>o.items.forEach((i,k)=>{const cp=k?0:o.coupon;rows.push([day(o.t),clock(o.t),i.name,i.qty,i.price,i.cost,cp,(i.price-i.cost)*i.qty-cp])}));
+  file(`판매기록_${day(Date.now())}.csv`,'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'),'text/csv')},
+reset(){act('처음 상태로 바꿨어요',()=>{S=FIRST();cart={}})}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)DO[b.dataset.a](b.dataset.i)});
+$('undo').onclick=()=>{if(before){S=clean(JSON.parse(before))||S;draft=null;save();render()}hide()};
+document.addEventListener('input',e=>{if(e.target.id==='rate'){draft.rate=+e.target.value;margins()}});
+document.addEventListener('change',e=>{
+  const x=e.target;
+  if(x.id==='coupon'){coupon=x.checked;render()}
+  if(x.dataset.d){const id=x.dataset.d;draft.ids=x.checked?[...draft.ids,id]:draft.ids.filter(i=>i!==id);margins();$('d-'+id).focus({preventScroll:true})}
+  if(x.id==='low'){S.low=int(x.value);save();hide();render()}
+  if(x.dataset.f){                       // 설정 칸: 입력 중인 화면은 그대로 두고 값만 저장
+    const path=x.dataset.f.split('.'),k=path.pop(),o=path.reduce((a,p)=>a[p],S);
+    if(x.type==='number'){o[k]=int(x.value);x.value=o[k];if(o.guess){o.guess=o.guess.filter(g=>g!==k);const t=$(`g-${path[1]}-${k}`);if(t)t.remove()}}
+    else{const v=x.value.trim();if(v||k==='sub')o[k]=v;x.value=o[k]}
+    hide();save();head();if(saveFail)toast('바꿨어요')}
+});
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d=null;try{d=clean(JSON.parse(await f.text()))}catch(x){}
+  if(d)act('백업을 불러왔어요',()=>{S=d;cart={}});else toast('이 앱의 백업 파일이 아니에요')};
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{S=clean(JSON.parse(e.newValue))||S}catch(x){}if(tab!=='set')render()}});
+render();
+}
+</script>
+</body>
+</html>
